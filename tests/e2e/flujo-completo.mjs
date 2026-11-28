@@ -104,6 +104,9 @@ function prepararBase() {
   }
   d1(`--command "INSERT INTO categorias (id, nombre, icono, orden) VALUES (1, 'Lomitos Test', '', 1)"`);
   d1(`--command "INSERT INTO productos (id, categoria_id, nombre, descripcion, precio, stock, imagen, activo, orden) VALUES (1, 1, 'Lomito Test Simple', 'Un lomito de prueba', 15000, 10, '', 1, 1)"`);
+  // El flujo de pedido no debe depender de la hora en que corre el test.
+  const configAbierta = join(ROOT, 'tests', 'e2e', 'config-abierto.sql').replace(/\\/g, '/');
+  d1(`--file "${configAbierta}"`);
 }
 
 // ---------- Worker real (workerd) ----------

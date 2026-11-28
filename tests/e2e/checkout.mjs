@@ -50,6 +50,16 @@ async function encontrarChrome() {
 }
 
 // ---------- API fixture (mismo shape que el Worker) ----------
+// El happy path necesita poder pedir a cualquier hora: la fixture abre 24 h.
+const ABIERTO_24H = Object.fromEntries(
+  Array.from({ length: 7 }, (_, dia) => [dia, { abre: '00:00', cierra: '00:00' }]),
+);
+// Horario deliberadamente cerrado casi todo el día, con una próxima apertura.
+const HORARIO_CERRADO = Object.fromEntries(
+  Array.from({ length: 7 }, (_, dia) => [dia, { abre: '03:00', cierra: '03:01' }]),
+);
+let horarioFixture = ABIERTO_24H;
+
 const MENU = {
   categorias: [
     {
@@ -83,7 +93,7 @@ const MENU = {
     },
   ],
   promos: [{ id: 1, icono: '🔥', texto: '2x1 los martes', descripcion: 'En lomitos simples' }],
-  config: { whatsapp: '5493704218188', horarios: {}, galeria: [] },
+  config: { whatsapp: '5493704218188', horarios: ABIERTO_24H, galeria: [] },
 };
 
 // ---------- Servidores ----------
@@ -126,7 +136,10 @@ function serveApi(req, res) {
   res.writeHead(esMenu ? 200 : 404, {
     'Access-Control-Allow-Origin': '*', 'Content-Type': 'application/json; charset=utf-8',
   });
-  res.end(JSON.stringify(MENU));
+  res.end(JSON.stringify({
+    ...MENU,
+    config: { ...MENU.config, horarios: horarioFixture },
+  }));
 }
 
 // ---------- Cliente CDP mínimo ----------
@@ -260,31 +273,31 @@ const ESCENARIO_HAPPY_PATH = `(async () => {
 
   // Paso 1: entrega a domicilio exige dirección
   const btnSig = document.getElementById('btn-paso-siguiente');
-  check('paso 1: Continuar bloqueado sin dirección', btnSig.disabled === true, 'disabled=' + btnSig.disabled);
+  check('paso 1: Continuar bloqueado sin dirección', btnSig.getAttribute('aria-disabled') === 'true', 'aria-disabled=' + btnSig.getAttribute('aria-disabled'));
   write(document.getElementById('form-direccion'), 'Av. Siempreviva 742');
   await sleep(120);
-  check('paso 1: Continuar habilitado con dirección', btnSig.disabled === false, 'disabled=' + btnSig.disabled);
+  check('paso 1: Continuar habilitado con dirección', btnSig.getAttribute('aria-disabled') === 'false', 'aria-disabled=' + btnSig.getAttribute('aria-disabled'));
   click(btnSig);
 
   // Paso 2: método de pago obligatorio
   await waitFor('.checkout-paso[data-paso="2"].active');
-  check('paso 2: Continuar bloqueado sin método de pago', btnSig.disabled === true, 'disabled=' + btnSig.disabled);
+  check('paso 2: Continuar bloqueado sin método de pago', btnSig.getAttribute('aria-disabled') === 'true', 'aria-disabled=' + btnSig.getAttribute('aria-disabled'));
   const radio = document.querySelector('input[name="pago"][value="Efectivo"]');
   radio.checked = true;
   radio.dispatchEvent(new Event('change', { bubbles: true }));
   await sleep(120);
-  check('paso 2: Continuar habilitado con pago', btnSig.disabled === false, 'disabled=' + btnSig.disabled);
+  check('paso 2: Continuar habilitado con pago', btnSig.getAttribute('aria-disabled') === 'false', 'aria-disabled=' + btnSig.getAttribute('aria-disabled'));
   click(btnSig);
 
   // Paso 3: nombre obligatorio + resumen
   await waitFor('.checkout-paso[data-paso="3"].active');
   const btnEnviar = document.getElementById('btn-enviar-pedido');
   check('paso 3: botón Enviar visible', btnEnviar.hidden === false, 'hidden=' + btnEnviar.hidden);
-  check('paso 3: Enviar bloqueado sin nombre', btnEnviar.disabled === true, 'disabled=' + btnEnviar.disabled);
+  check('paso 3: Enviar bloqueado sin nombre', btnEnviar.getAttribute('aria-disabled') === 'true', 'aria-disabled=' + btnEnviar.getAttribute('aria-disabled'));
   out.resumen = document.getElementById('resumen-checkout').textContent.replace(/\\s+/g, ' ').trim();
   write(document.getElementById('form-nombre'), 'Juan Pérez');
   await sleep(120);
-  check('paso 3: Enviar habilitado con nombre', btnEnviar.disabled === false, 'disabled=' + btnEnviar.disabled);
+  check('paso 3: Enviar habilitado con nombre', btnEnviar.getAttribute('aria-disabled') === 'false', 'aria-disabled=' + btnEnviar.getAttribute('aria-disabled'));
 
   click(btnEnviar);
   await sleep(400);
@@ -295,11 +308,46 @@ const ESCENARIO_HAPPY_PATH = `(async () => {
   return out;
 })()`;
 
+const ESCENARIO_CERRADO = `(async () => {
+  ${HELPERS}
+  const out = { checks: {} };
+  window.__erroresJs = [];
+  window.addEventListener('error', (e) => window.__erroresJs.push('uncaught: ' + (e.message || e.type)));
+  const check = (n, ok, d) => { out.checks[n] = { ok: !!ok, detalle: d === undefined ? '' : String(d) }; };
+
+  await waitFor('.producto-fila-add');
+  await sleep(250);
+  check('el estado visible informa que está cerrado', /cerrad/i.test(document.getElementById('hero-status-text').textContent), document.getElementById('hero-status-text').textContent);
+
+  click(document.querySelector('.producto-fila-add[data-prod-id="api-3"]'));
+  await sleep(350);
+  const overlay = document.getElementById('closed-overlay');
+  check('con el local cerrado no se agrega al carrito', badge() === '0', 'badge=' + badge());
+  check('al intentar pedir se abre el aviso de cerrado', !!overlay && overlay.classList.contains('open'));
+  check('el aviso es un diálogo accesible', !!overlay.querySelector('[role="dialog"]') && overlay.getAttribute('aria-hidden') === 'false');
+  const next = document.getElementById('closed-next-time').textContent.trim();
+  check('el aviso informa cuándo vuelve a abrir', next.length > 0 && !/consultando/i.test(next), next);
+  check('el foco queda dentro del aviso', document.activeElement === overlay.querySelector('.closed-btn'), document.activeElement && document.activeElement.className);
+
+  click(overlay.querySelector('.closed-btn'));
+  await sleep(250);
+  check('el aviso se puede cerrar', !overlay.classList.contains('open'));
+  check('al cerrar el aviso no queda el scroll bloqueado', document.body.style.overflow === '', 'overflow=' + document.body.style.overflow);
+
+  const waLink = document.querySelector('a[href*="wa.me"]');
+  click(waLink);
+  await sleep(200);
+  check('los accesos directos a WhatsApp también se pausan', overlay.classList.contains('open'));
+
+  out.errores = window.__erroresJs;
+  return out;
+})()`;
+
 const ESTADO_SW = `(async () => {
   let contenido = '';
   for (const n of await caches.keys()) {
     const c = await caches.open(n);
-    const r = (await c.match('/app.js')) || (await c.match(location.origin + '/app.js'));
+    const r = (await c.match('/app.js', { ignoreSearch: true })) || (await c.match(location.origin + '/app.js', { ignoreSearch: true }));
     if (r) contenido = await r.text();
   }
   return {
@@ -451,7 +499,16 @@ try {
     assert('el total refleja el modificador de +$500', texto.includes('*TOTAL: $18.500*'), texto.split('\n').pop());
   }
 
-  // ── Fase 3: el deploy nuevo llega solo ──
+  // ── Fase 3: con el local cerrado no se puede pedir ──
+  log('\n━━━ Local cerrado: el aviso y el bloqueo de pedidos ━━━');
+  horarioFixture = HORARIO_CERRADO;
+  await load();
+  await sleep(500);
+  const cerrado = await evaluate(ESCENARIO_CERRADO);
+  for (const [n, c] of Object.entries(cerrado.checks)) assert(n, c.ok, c.detalle);
+  horarioFixture = ABIERTO_24H;
+
+  // ── Fase 4: el deploy nuevo llega solo ──
   log('\n━━━ Caché: ¿un deploy nuevo llega sin que el cliente limpie nada? ━━━');
   appVersion = 'B';
   await sleep(200);
@@ -497,7 +554,7 @@ try {
   assert('Reintentar recupera la carta sin recargar la página', recuperado.secciones > 0 && recuperado.productos > 0, JSON.stringify(recuperado));
 
   // ── Errores de JS ──
-  const errores = [...new Set([...m.errores, ...h.errores, ...excepciones])];
+  const errores = [...new Set([...m.errores, ...h.errores, ...cerrado.errores, ...excepciones])];
   log('\n━━━ Errores de JS durante el flujo ━━━');
   if (errores.length) errores.forEach((e) => log('  ⚠️  ' + e));
   else log('  (ninguno)');

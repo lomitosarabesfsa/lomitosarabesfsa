@@ -1598,6 +1598,189 @@
             color: #000;
         }
 
+        /* ============================================
+           AVISO DE LOCAL CERRADO
+           ============================================ */
+        .closed-overlay {
+            position: fixed;
+            inset: 0;
+            z-index: 11000;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            background: rgba(10, 7, 3, 0.72);
+            backdrop-filter: blur(8px);
+            -webkit-backdrop-filter: blur(8px);
+            opacity: 0;
+            visibility: hidden;
+            pointer-events: none;
+            transition: opacity 0.22s ease, visibility 0.22s ease;
+        }
+
+        .closed-overlay.open {
+            opacity: 1;
+            visibility: visible;
+            pointer-events: all;
+        }
+
+        .closed-modal {
+            position: relative;
+            width: 100%;
+            max-width: 420px;
+            background: var(--surface);
+            color: var(--text);
+            border: 2px solid var(--ink);
+            border-radius: 24px;
+            padding: 32px 26px 24px;
+            text-align: center;
+            box-shadow: var(--shadow);
+            transform: translateY(14px) scale(0.98);
+            transition: transform 0.22s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .closed-overlay.open .closed-modal {
+            transform: none;
+        }
+
+        .closed-icon {
+            width: 60px;
+            height: 60px;
+            margin: 0 auto 14px;
+            display: grid;
+            place-items: center;
+            border-radius: 50%;
+            background: rgba(242, 165, 28, 0.16);
+            border: 1px solid rgba(242, 165, 28, 0.35);
+            font-size: 30px;
+        }
+
+        .closed-kicker {
+            display: block;
+            color: var(--primary-text);
+            font-size: 0.72rem;
+            font-weight: 800;
+            letter-spacing: 0.14em;
+            text-transform: uppercase;
+            margin-bottom: 6px;
+        }
+
+        .closed-title {
+            color: var(--text);
+            font-size: 1.8rem;
+            line-height: 1.1;
+            margin-bottom: 10px;
+        }
+
+        .closed-copy {
+            color: var(--text-muted);
+            font-size: 1rem;
+            line-height: 1.55;
+            max-width: 34ch;
+            margin: 0 auto 20px;
+        }
+
+        .closed-next {
+            background: rgba(242, 165, 28, 0.1);
+            border: 1px solid rgba(242, 165, 28, 0.32);
+            border-radius: 14px;
+            padding: 12px 14px;
+            margin-bottom: 18px;
+        }
+
+        .closed-next-label {
+            display: block;
+            color: var(--text-muted);
+            font-size: 0.72rem;
+            font-weight: 800;
+            letter-spacing: 0.1em;
+            text-transform: uppercase;
+            margin-bottom: 3px;
+        }
+
+        .closed-next-time {
+            display: block;
+            color: var(--primary-text);
+            font-family: 'Baloo 2', 'Inter', sans-serif;
+            font-size: 1.2rem;
+            line-height: 1.2;
+        }
+
+        .closed-btn {
+            width: 100%;
+            min-height: 50px;
+            background: var(--primary);
+            color: var(--on-primary);
+            border: 2px solid var(--ink);
+            border-radius: 14px;
+            box-shadow: 0 4px 0 rgba(3, 14, 26, 0.35);
+            cursor: pointer;
+            font: 800 1rem 'Inter', sans-serif;
+            transition: transform 0.15s, box-shadow 0.15s;
+        }
+
+        .closed-btn:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 5px 0 rgba(3, 14, 26, 0.35);
+        }
+
+        .closed-btn:active {
+            transform: translateY(2px);
+            box-shadow: 0 2px 0 rgba(3, 14, 26, 0.35);
+        }
+
+        .closed-foot {
+            color: var(--text-muted);
+            font-size: 0.78rem;
+            line-height: 1.4;
+            margin-top: 12px;
+        }
+
+        .closed-overlay .close-modal-btn {
+            z-index: 1;
+        }
+
+        [data-theme="light"] .closed-overlay {
+            background: rgba(42, 18, 6, 0.55);
+        }
+
+        [data-theme="light"] .closed-next {
+            background: rgba(156, 52, 22, 0.07);
+            border-color: rgba(156, 52, 22, 0.25);
+        }
+
+        /* Los botones de agregar siguen abriendo el aviso, pero se leen
+           como pausados mientras el local está cerrado. */
+        body.pedidos-cerrados .producto-fila-add:not(:disabled) {
+            background: var(--surface-hover);
+            color: var(--text-muted);
+            border-color: rgba(95, 72, 54, 0.25);
+            box-shadow: none;
+            opacity: 0.75;
+        }
+
+        body.pedidos-cerrados .producto-fila-add:not(:disabled):hover {
+            transform: none;
+            box-shadow: none;
+        }
+
+        @media (max-width: 480px) {
+            .closed-modal {
+                padding: 30px 20px 22px;
+                border-radius: 20px;
+            }
+
+            .closed-title {
+                font-size: 1.6rem;
+            }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            .closed-overlay, .closed-modal, .closed-btn {
+                transition: none;
+            }
+        }
+
         .cart-header {
             padding: 20px 25px;
             border-bottom: 1px solid rgba(255, 255, 255, 0.05);

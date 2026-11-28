@@ -36,6 +36,7 @@
         let categorias = new Map(); // Map<nombre, {icono, count}>
         let carrito = [];
         let metodoEntrega = "Envío a domicilio";
+        let estadoAtencion = null;
 
 
         function escapeHtml(str) {
@@ -198,6 +199,16 @@
             const { dia, hora, minutos } = getFormosaTime();
             const estado = estadoHorario(dia, hora * 60 + minutos);
 
+            // El estado no es solo un cartel: es la fuente de verdad para
+            // habilitar o bloquear cualquier acción que termine en un pedido.
+            estadoAtencion = estado;
+            document.body.classList.toggle('pedidos-cerrados', !estado.abierto);
+            actualizarAvisoCerrado(estado);
+            if (estado.abierto) {
+                const aviso = document.getElementById('closed-overlay');
+                if (aviso && aviso.classList.contains('open')) cerrarAvisoCerrado();
+            }
+
             const badge = document.getElementById('status-badge');
             const text = document.getElementById('status-text');
             const heroCta = document.getElementById('hero-cta');
@@ -229,6 +240,56 @@
                 : p.hoy ? `Cerrado ahora · abre hoy ${hhmm(p.abre)}`
                 : `Cerrado ahora · abre ${CONFIG.DIAS[p.dia].substring(0, 3)} ${hhmm(p.abre)}`;
         }
+        // ─── AVISO DE LOCAL CERRADO ───
+        function proximaAperturaTexto(estado) {
+            const p = estado && estado.proxima;
+            if (!p) return 'No hay una próxima apertura programada';
+            const dia = p.hoy ? 'Hoy' : CONFIG.DIAS[p.dia];
+            return `${dia} a las ${hhmm(p.abre)}`;
+        }
+
+        function actualizarAvisoCerrado(estado) {
+            const el = document.getElementById('closed-next-time');
+            if (el) el.textContent = proximaAperturaTexto(estado);
+        }
+
+        function mostrarAvisoCerrado() {
+            if (!estadoAtencion || estadoAtencion.abierto) return;
+            const overlay = document.getElementById('closed-overlay');
+            if (!overlay) return;
+            actualizarAvisoCerrado(estadoAtencion);
+            if (overlay.classList.contains('open')) return;
+
+            guardarFoco();
+            overlay.classList.add('open');
+            overlay.setAttribute('aria-hidden', 'false');
+            document.body.style.overflow = 'hidden';
+            trackEvent('pedido_bloqueado_cerrado', {});
+
+            const btn = overlay.querySelector('.closed-btn');
+            if (btn) setTimeout(() => btn.focus(), 30);
+        }
+
+        function cerrarAvisoCerrado() {
+            const overlay = document.getElementById('closed-overlay');
+            if (!overlay || !overlay.classList.contains('open')) return;
+            overlay.classList.remove('open');
+            overlay.setAttribute('aria-hidden', 'true');
+
+            // Si el aviso se abrió encima del carrito o del bottom sheet,
+            // al cerrarlo hay que mantener el scroll bloqueado.
+            const sigueAbierto = ['cart-sidebar', 'bs-sheet', 'product-modal-overlay']
+                .some(id => document.getElementById(id)?.classList.contains('open'));
+            document.body.style.overflow = sigueAbierto ? 'hidden' : '';
+            restaurarFoco();
+        }
+
+        function bloquearPedidoSiCerrado() {
+            if (!estadoAtencion || estadoAtencion.abierto) return false;
+            mostrarAvisoCerrado();
+            return true;
+        }
+
         function renderFooterHours() {
             const container = document.getElementById('footer-hours');
             let html = '';
@@ -812,6 +873,7 @@
         }
 
         function irACheckout() {
+            if (bloquearPedidoSiCerrado()) return;
             if (carrito.length === 0) {
                 showToast('Tu carrito está vacío.', 'warning');
                 return;
@@ -1323,6 +1385,7 @@
         }
 
         function enviarPedidoWhatsApp() {
+            if (bloquearPedidoSiCerrado()) return;
             const nombre = (document.getElementById('form-nombre').value || '').trim();
             const direccion = (document.getElementById('form-direccion').value || '').trim();
             const barrio = (document.getElementById('form-barrio').value || '').trim();
@@ -1459,6 +1522,11 @@
             // Accesibilidad: cierre con ESC y foco atrapado dentro de los modales
             document.addEventListener('keydown', (e) => {
                 if (e.key !== 'Escape') return;
+                const avisoCerrado = document.getElementById('closed-overlay');
+                if (avisoCerrado && avisoCerrado.classList.contains('open')) {
+                    cerrarAvisoCerrado();
+                    return;
+                }
                 if (document.getElementById('cart-sidebar').classList.contains('open')) {
                     toggleCart();
                 }
@@ -1467,6 +1535,15 @@
                 }
             });
             document.getElementById('cart-sidebar').addEventListener('keydown', (e) => trapFocus(e.currentTarget, e));
+
+            const avisoOverlay = document.getElementById('closed-overlay');
+            if (avisoOverlay) {
+                avisoOverlay.addEventListener('click', (e) => {
+                    if (e.target === avisoOverlay) cerrarAvisoCerrado();
+                });
+                const avisoModal = avisoOverlay.querySelector('.closed-modal');
+                if (avisoModal) avisoModal.addEventListener('keydown', (e) => trapFocus(avisoModal, e));
+            }
             document.querySelector('.cart-floating-btn').addEventListener('keydown', (e) => {
                 if (e.key === 'Enter' || e.key === ' ') {
                     e.preventDefault();
@@ -1509,6 +1586,7 @@
         let bsSeleccion = new Map(); // group_id → Set<option_id> para multiple, option_id para single
 
         function abrirBottomSheet(idProducto) {
+            if (bloquearPedidoSiCerrado()) return;
             const prod = productosDB.find(p => p.id === idProducto);
             if (!prod || prod.stock === 0) return;
             bsProducto = prod;
@@ -1706,6 +1784,7 @@
         }
 
         function agregarDesdeBottomSheet() {
+            if (bloquearPedidoSiCerrado()) return;
             if (!bsProducto) return;
             // Recolectar selecciones y detectar grupos obligatorios sin completar
             const seleccionadas = [];
@@ -1813,6 +1892,7 @@
 
         // Función para productos sin modifier groups (agregar directo)
         function agregarAlCarritoDirecto(prod) {
+            if (bloquearPedidoSiCerrado()) return;
             const clave = prod.id;
             const index = carrito.findIndex(item => item.clave === clave);
             if (prod.stock > 0 && index > -1 && carrito[index].cantidad >= prod.stock) {
@@ -1959,6 +2039,9 @@
                 case 'cerrar-modal-producto-btn':
                     cerrarModalProducto();
                     break;
+                case 'cerrar-aviso-cerrado':
+                    cerrarAvisoCerrado();
+                    break;
                 case 'toggle-cart':
                     toggleCart();
                     break;
@@ -2002,6 +2085,16 @@
             }
         });
 
+
+        // Los accesos directos a WhatsApp también son una puerta de entrada
+        // al pedido: con el local cerrado muestran el mismo aviso.
+        document.addEventListener('click', (e) => {
+            const link = e.target.closest('a[href*="wa.me"], a[href*="api.whatsapp.com"]');
+            if (!link) return;
+            if (!estadoAtencion || estadoAtencion.abierto) return;
+            e.preventDefault();
+            mostrarAvisoCerrado();
+        });
 
         // Todos los enlaces internos al menú (nav, hamburguesa y footer)
         // aterrizan en la barra de categorías, no en el título de la sección.

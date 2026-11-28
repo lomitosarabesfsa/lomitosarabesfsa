@@ -111,7 +111,7 @@
     }
     </script>
         <!-- Cache-busting: al cambiar CSS o JS, subí ?v= acá y CACHE_NAME/URLs en sw.js -->
-        <link rel="stylesheet" href="styles.css?v=34">
+        <link rel="stylesheet" href="styles.css?v=35">
 </head>
 
 <body>
@@ -345,6 +345,26 @@
         </div>
     </div>
 
+    <!-- Aviso de local cerrado -->
+    <div class="closed-overlay" id="closed-overlay" aria-hidden="true">
+        <div class="closed-modal" role="dialog" aria-modal="true" aria-labelledby="closed-title"
+            aria-describedby="closed-copy">
+            <button type="button" class="close-modal-btn" data-action="cerrar-aviso-cerrado"
+                aria-label="Cerrar aviso">✕</button>
+            <div class="closed-icon" aria-hidden="true">🌙</div>
+            <span class="closed-kicker">Pedidos pausados</span>
+            <h3 class="closed-title" id="closed-title">Estamos cerrados</h3>
+            <p class="closed-copy" id="closed-copy">Ahora no estamos tomando pedidos. Podés seguir mirando la
+                carta y volver cuando abramos.</p>
+            <div class="closed-next">
+                <span class="closed-next-label">Volvemos a abrir</span>
+                <strong class="closed-next-time" id="closed-next-time">Consultando horario…</strong>
+            </div>
+            <button type="button" class="closed-btn" data-action="cerrar-aviso-cerrado">Entendido</button>
+            <p class="closed-foot">Los pedidos se habilitan automáticamente al abrir.</p>
+        </div>
+    </div>
+
     <!-- Cart Sidebar -->
     <div class="cart-sidebar" id="cart-sidebar" role="dialog" aria-modal="true" aria-labelledby="cart-title">
         <div class="cart-header">
@@ -563,7 +583,7 @@
     </div>
 
 
-    <script src="app.js?v=34" defer></script>
+    <script src="app.js?v=35" defer></script>
 </body>
 
 </html>
