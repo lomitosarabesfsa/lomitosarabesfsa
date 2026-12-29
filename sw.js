@@ -1,9 +1,9 @@
-const CACHE_NAME = 'lomitos-fsa-v35';
+const CACHE_NAME = 'lomitos-fsa-v38';
 const ASSETS_TO_CACHE = [
   '/',
   '/index.html',
-  '/styles.css?v=35',
-  '/app.js?v=35',
+  '/styles.css?v=38',
+  '/app.js?v=38',
 
   // Versiones livianas: el precache baja ~240 KB en lugar de ~7 MB
   '/assets/background.webp',

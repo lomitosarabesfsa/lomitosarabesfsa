@@ -4,6 +4,7 @@
         const CONFIG = {
             // Fuente del menú: API del admin panel (Cloudflare Worker).
             API_URL: location.hostname === 'localhost' ? 'http://localhost:8787/api/menu' : 'https://lomitos-api.gapersingula97.workers.dev/api/menu',
+            GA_ID: 'G-Z75FKBBJ44',
             WHATSAPP: "5493704218188",
             // Horarios de atención (hora local Formosa, UTC-3)
             // null = cerrado ese día. Formato: "HH:MM"
@@ -37,6 +38,7 @@
         let carrito = [];
         let metodoEntrega = "Envío a domicilio";
         let estadoAtencion = null;
+        let analyticsActivo = false;
 
 
         function escapeHtml(str) {
@@ -75,10 +77,20 @@
         // ============================================================
         //  TEMA (LIGHT/DARK)
         // ============================================================
+        // localStorage puede estar bloqueado (modo privado, cookies bloqueadas,
+        // webviews): si falla, la web sigue funcionando con valores por defecto.
+        function leerStorage(clave) {
+            try { return localStorage.getItem(clave); } catch (e) { return null; }
+        }
+
+        function guardarStorage(clave, valor) {
+            try { localStorage.setItem(clave, valor); } catch (e) { /* bloqueado o cuota llena */ }
+        }
+
         function loadTheme() {
             // Sin preferencia guardada se respeta la del sistema (el script del <head>
             // ya aplicó el tema antes del primer paint, así no hay flash)
-            const guardado = localStorage.getItem('theme');
+            const guardado = leerStorage('theme');
             const prefiereClaro = typeof matchMedia === 'function' && matchMedia('(prefers-color-scheme: light)').matches;
             const saved = guardado || (prefiereClaro ? 'light' : 'dark');
             document.documentElement.setAttribute('data-theme', saved);
@@ -89,7 +101,7 @@
             const current = document.documentElement.getAttribute('data-theme');
             const next = current === 'dark' ? 'light' : 'dark';
             document.documentElement.setAttribute('data-theme', next);
-            localStorage.setItem('theme', next);
+            guardarStorage('theme', next);
             updateThemeIcon(next);
         }
 
@@ -103,33 +115,12 @@
         //  HORARIO ABIERTO/CERRADO
         // ============================================================
         function getFormosaTime() {
-            // Hora del negocio calculada en la zona horaria de Formosa (UTC-3),
-            // sin depender del reloj del dispositivo del cliente.
-            try {
-                const parts = new Intl.DateTimeFormat('es-AR', {
-                    timeZone: 'America/Argentina/Formosa',
-                    weekday: 'short',
-                    hour: '2-digit',
-                    minute: '2-digit',
-                    hourCycle: 'h23'
-                }).formatToParts(new Date());
-                const get = (t) => {
-                    const p = parts.find(part => part.type === t);
-                    return p ? p.value : '';
-                };
-                let hora = parseInt(get('hour'), 10);
-                if (isNaN(hora)) hora = 0;
-                const minutos = parseInt(get('minute'), 10) || 0;
-                // Día corto localizado: 'dom', 'lun', 'mar', 'mié', 'jue', 'vie', 'sáb' (sin acentos)
-                const wd = get('weekday').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
-                const dias = { dom: 0, lun: 1, mar: 2, mie: 3, jue: 4, vie: 5, sab: 6 };
-                const dia = dias[wd.slice(0, 3)];
-                return { dia: dia !== undefined ? dia : new Date().getDay(), hora: hora % 24, minutos };
-            } catch (e) {
-                // Fallback: reloj local del dispositivo
-                const now = new Date();
-                return { dia: now.getDay(), hora: now.getHours(), minutos: now.getMinutes() };
-            }
+            // Argentina es UTC-3 todo el año (sin horario de verano). Calculamos
+            // la hora desde UTC, sin depender del reloj ni de la zona configurada
+            // del dispositivo, y sin Intl (algunos navegadores no reconocen
+            // todas las zonas de Argentina).
+            const ahora = new Date(Date.now() - 3 * 60 * 60 * 1000);
+            return { dia: ahora.getUTCDay(), hora: ahora.getUTCHours(), minutos: ahora.getUTCMinutes() };
         }
 
         // ─── HORARIO: INICIO ───
@@ -1174,12 +1165,12 @@
         //  PERSISTENCIA DEL CARRITO (localStorage)
         // ============================================================
         function guardarCarrito() {
-            localStorage.setItem('lomitos_carrito', JSON.stringify(carrito));
+            guardarStorage('lomitos_carrito', JSON.stringify(carrito));
         }
 
         function cargarCarrito() {
             try {
-                const saved = localStorage.getItem('lomitos_carrito');
+                const saved = leerStorage('lomitos_carrito');
                 if (saved) {
                     carrito = JSON.parse(saved);
                     actualizarCarrito();
@@ -1272,9 +1263,44 @@
         //  ANALYTICS: EVENTOS DEL EMBUDO DE PEDIDO
         // ============================================================
         function trackEvent(nombre, params) {
-            if (typeof gtag === 'function') {
+            if (analyticsActivo && typeof gtag === 'function') {
                 gtag('event', nombre, params || {});
             }
+        }
+
+        // ============================================================
+        //  COOKIES Y ANALYTICS
+        //  Google Analytics solo se carga si el cliente lo acepta.
+        // ============================================================
+        const COOKIES_KEY = 'cookies_ok';
+
+        function cargarAnalytics() {
+            if (analyticsActivo) return;
+            analyticsActivo = true;
+            const script = document.createElement('script');
+            script.async = true;
+            script.src = `https://www.googletagmanager.com/gtag/js?id=${CONFIG.GA_ID}`;
+            document.head.appendChild(script);
+            gtag('js', new Date());
+            gtag('config', CONFIG.GA_ID);
+        }
+
+        function inicializarAvisoCookies() {
+            const eleccion = leerStorage(COOKIES_KEY);
+            if (eleccion === 'si') { cargarAnalytics(); return; }
+            if (eleccion === 'no') return;
+
+            const banner = document.getElementById('cookie-banner');
+            if (!banner) return;
+            banner.hidden = false;
+
+            const elegir = (valor) => {
+                guardarStorage(COOKIES_KEY, valor);
+                banner.hidden = true;
+                if (valor === 'si') cargarAnalytics();
+            };
+            document.getElementById('cookie-aceptar').addEventListener('click', () => elegir('si'));
+            document.getElementById('cookie-rechazar').addEventListener('click', () => elegir('no'));
         }
 
         // ============================================================
@@ -1290,14 +1316,12 @@
         const MENU_INTENTOS = 3;
 
         function guardarMenuCache(data) {
-            try {
-                localStorage.setItem(MENU_CACHE_KEY, JSON.stringify({ t: Date.now(), data }));
-            } catch (e) { /* modo privado o cuota llena: no es crítico */ }
+            guardarStorage(MENU_CACHE_KEY, JSON.stringify({ t: Date.now(), data }));
         }
 
         function leerMenuCache() {
             try {
-                const cache = JSON.parse(localStorage.getItem(MENU_CACHE_KEY) || 'null');
+                const cache = JSON.parse(leerStorage(MENU_CACHE_KEY) || 'null');
                 if (!cache || !cache.data || !Array.isArray(cache.data.categorias)) return null;
                 if (Date.now() - cache.t > MENU_CACHE_TTL) return null;
                 return cache.data;
@@ -1371,17 +1395,24 @@
         // Abre WhatsApp de forma confiable también dentro de los webviews
         // (Instagram/Facebook), donde window.open puede ser bloqueado en
         // silencio y el cliente queda trabado en "Confirmar y Enviar".
+        // Devuelve true solo si se abrió una pestaña nueva confirmada. Con
+        // 'noopener' window.open devuelve siempre null, y eso hacía navegar
+        // además en la misma pestaña (doble apertura). Sin esa opción sí
+        // devuelve la ventana; le quitamos el opener a mano.
         function abrirWhatsApp(url) {
             const webview = /Instagram|FBAN|FBAV|FB_IAB|Line\//i.test(navigator.userAgent || '');
             if (!webview) {
                 let win = null;
-                try { win = window.open(url, '_blank', 'noopener'); } catch (e) { win = null; }
-                if (win) return true;
+                try { win = window.open(url, '_blank'); } catch (e) { win = null; }
+                if (win) {
+                    try { win.opener = null; } catch (e) { /* ventana protegida o cerrada */ }
+                    return true;
+                }
             }
-            // Webview o popup bloqueado: navegación real (la disparó el click
-            // del usuario, así que el navegador no la bloquea).
+            // Webview o popup bloqueado: navegamos en la misma pestaña (lo
+            // disparó el click del usuario). No se puede confirmar la apertura.
             window.location.href = url;
-            return true;
+            return false;
         }
 
         function enviarPedidoWhatsApp() {
@@ -1441,10 +1472,18 @@
             mensaje += `*TOTAL: $${total.toLocaleString('es-AR')}*`;
 
             const url = `https://wa.me/${CONFIG.WHATSAPP}?text=${encodeURIComponent(mensaje)}`;
-            abrirWhatsApp(url);
+            const waAbierto = abrirWhatsApp(url);
+
+            if (!waAbierto) {
+                // No se puede confirmar la apertura: conservamos el carrito y
+                // no marcamos el pedido como enviado. Si el cliente vuelve sin
+                // enviar el mensaje, su pedido sigue guardado.
+                return;
+            }
+
             trackEvent('pedido_enviado', { total: total, items: carrito.length, metodo: metodoEntrega });
 
-            // Clear cart after sending
+            // Solo ahora que WhatsApp se abrió de verdad vaciamos el carrito
             showToast('¡Pedido enviado! Revisá WhatsApp.', 'success', 4000);
             carrito = [];
             actualizarCarrito();
@@ -1495,6 +1534,9 @@
         document.addEventListener('DOMContentLoaded', async () => {
             // Theme
             loadTheme();
+
+            // Aviso de cookies y carga de Google Analytics
+            inicializarAvisoCookies();
 
             // Horario
             checkHorario();

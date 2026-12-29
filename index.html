@@ -50,14 +50,10 @@
       })();
     </script>
 
-    <!-- Google tag (gtag.js) -->
-    <script async src="https://www.googletagmanager.com/gtag/js?id=G-Z75FKBBJ44"></script>
+    <!-- Google Analytics: app.js lo carga solo si el cliente acepta las cookies -->
     <script>
       window.dataLayer = window.dataLayer || [];
       function gtag(){dataLayer.push(arguments);}
-      gtag('js', new Date());
-
-      gtag('config', 'G-Z75FKBBJ44');
     </script>
 
     <link rel="canonical" href="https://lomitosarabesfsa.pages.dev/">
@@ -111,7 +107,7 @@
     }
     </script>
         <!-- Cache-busting: al cambiar CSS o JS, subí ?v= acá y CACHE_NAME/URLs en sw.js -->
-        <link rel="stylesheet" href="styles.css?v=35">
+        <link rel="stylesheet" href="styles.css?v=38">
 </head>
 
 <body>
@@ -583,7 +579,16 @@
     </div>
 
 
-    <script src="app.js?v=35" defer></script>
+    <!-- Aviso de cookies: se muestra hasta que el cliente elige -->
+    <div class="cookie-banner" id="cookie-banner" role="region" aria-label="Aviso de cookies" hidden>
+        <p>Usamos cookies de Google Analytics para entender cómo se usa la web. Podés aceptarlas o seguir solo con lo esencial.</p>
+        <div class="cookie-actions">
+            <button type="button" class="cookie-btn cookie-btn-ghost" id="cookie-rechazar">Solo esenciales</button>
+            <button type="button" class="cookie-btn" id="cookie-aceptar">Aceptar</button>
+        </div>
+    </div>
+
+    <script src="app.js?v=38" defer></script>
 </body>
 
 </html>
