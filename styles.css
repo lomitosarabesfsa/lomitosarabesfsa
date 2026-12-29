@@ -3319,6 +3319,10 @@
             line-height: 1.4;
         }
 
+        .cookie-banner a {
+            color: var(--primary-text);
+        }
+
         .cookie-actions {
             display: flex;
             justify-content: flex-end;
