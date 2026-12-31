@@ -42,6 +42,7 @@
       <button data-tab="promos" data-action="show-tab" data-tab="promos"><span class="icon">🔥</span> Promos</button>
       <button data-tab="horarios" data-action="show-tab" data-tab="horarios"><span class="icon">🕒</span> Horarios</button>
       <button data-tab="galeria" data-action="show-tab" data-tab="galeria"><span class="icon">📸</span> Galería</button>
+      <button data-tab="temas" data-action="show-tab" data-tab="temas"><span class="icon">🎉</span> Diseños</button>
       <button data-tab="config" data-action="show-tab" data-tab="config"><span class="icon">⚙️</span> Config</button>
     </nav>
     <div class="sidebar-footer"><button data-action="logout">Salir</button></div>
@@ -93,6 +94,13 @@
       <div id="err-galeria"></div>
       <div id="lista-galeria"></div>
       <div style="margin-top:16px"><button class="btn-primary" id="btn-guardar-galeria" data-action="guardar-galeria">💾 Guardar galería</button></div>
+    </div>
+
+    <div class="tab" id="tab-temas">
+      <div class="toolbar"><h2>Diseños de fechas especiales</h2></div>
+      <p class="orden-ayuda">Activá un diseño para una fecha especial (Año Nuevo, Reyes Magos, Día del Niño…). Mientras esté activo, la web pública se muestra con ese diseño. Si no hay ninguno activo, la web usa el diseño normal.</p>
+      <div id="err-temas"></div>
+      <div id="lista-temas"></div>
     </div>
 
     <div class="tab" id="tab-config">

@@ -423,6 +423,75 @@ describe('Seguridad', () => {
   });
 });
 
+describe('Diseños de fechas especiales', () => {
+  let token;
+
+  beforeEach(async () => {
+    const res = await makeRequest('/api/login', 'POST', {
+      usuario: 'admin',
+      clave: 'testpass123',
+    });
+    token = (await res.json()).token;
+  });
+
+  it('debería exigir token para leer los diseños', async () => {
+    const res = await makeRequest('/api/admin/tema');
+    expect(res.status).toBe(401);
+  });
+
+  it('debería listar los diseños disponibles y el activo', async () => {
+    const env = mockEnv();
+    env.DB._tables.config.push({ clave: 'tema_activo', valor: 'ano-nuevo' });
+    const res = await makeRequest('/api/admin/tema', 'GET', null, { Authorization: `Bearer ${token}` }, env);
+    expect(res.status).toBe(200);
+    const data = await res.json();
+    expect(data.temas.some(t => t.id === 'ano-nuevo')).toBe(true);
+    expect(data.activo).toBe('ano-nuevo');
+  });
+
+  it('debería devolver activo vacío si la clave guardada no es un diseño conocido', async () => {
+    const env = mockEnv();
+    env.DB._tables.config.push({ clave: 'tema_activo', valor: 'inventado' });
+    const res = await makeRequest('/api/admin/tema', 'GET', null, { Authorization: `Bearer ${token}` }, env);
+    const data = await res.json();
+    expect(data.activo).toBe('');
+  });
+
+  it('debería activar un diseño existente', async () => {
+    const env = mockEnv();
+    let guardado = null;
+    env.DB.prepare = (sql) => {
+      const stmt = {
+        bind(...params) { if (/tema_activo/.test(sql)) guardado = params[0]; return stmt; },
+        async run() { return { meta: { changes: 1 } }; },
+        async all() { return { results: [] }; },
+        async first() { return null; },
+      };
+      return stmt;
+    };
+    const res = await makeRequest('/api/admin/tema', 'PUT', { tema: 'ano-nuevo' }, { Authorization: `Bearer ${token}` }, env);
+    expect(res.status).toBe(200);
+    const data = await res.json();
+    expect(data.ok).toBe(true);
+    expect(data.activo).toBe('ano-nuevo');
+    expect(guardado).toBe('ano-nuevo');
+  });
+
+  it('debería volver al diseño normal con tema vacío', async () => {
+    const res = await makeRequest('/api/admin/tema', 'PUT', { tema: '' }, { Authorization: `Bearer ${token}` });
+    expect(res.status).toBe(200);
+    const data = await res.json();
+    expect(data.activo).toBe('');
+  });
+
+  it('debería rechazar un diseño inexistente', async () => {
+    const res = await makeRequest('/api/admin/tema', 'PUT', { tema: 'reyes-magos' }, { Authorization: `Bearer ${token}` });
+    expect(res.status).toBe(400);
+    const data = await res.json();
+    expect(data.error).toContain('esconocido');
+  });
+});
+
 describe('Modifier Groups', () => {
   let token;
 

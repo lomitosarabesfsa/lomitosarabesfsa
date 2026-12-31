@@ -27,6 +27,7 @@
 ### Guías
 - [[Guía de despliegue]] — Paso a paso para deployar desde cero
 - [[Panel Admin]] — Cómo usar el panel de administración
+- [[Diseños de fechas especiales]] — Activar temas de Año Nuevo, Reyes, Día del Niño y cómo crear uno nuevo
 
 ---
 

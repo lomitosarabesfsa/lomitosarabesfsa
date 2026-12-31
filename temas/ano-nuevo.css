@@ -1,0 +1,669 @@
+/* ============================================================
+   DISEÑO AÑO NUEVO — "Fiesta carmesí y oro" (Opción 1)
+   Overrides de styles.css que se cargan solo cuando el panel
+   admin activa el diseño "Año Nuevo" (config.tema_activo).
+   ============================================================ */
+/* ============================================================
+   OPCIÓN A — "NOCHE DORADA" (Edición Año Nuevo)
+   Overrides sobre styles.css para la vista previa.
+   Solo estética: la lógica (carta, carrito, horarios, WhatsApp)
+   sigue siendo la de app.js.
+   ============================================================ */
+
+:root {
+    --bg: #0B0906;
+    --surface: #16110A;
+    --surface-hover: #241B10;
+    --text: #FFF6E3;
+    --text-muted: #D8C7A6;
+    --primary: #E9B949;
+    --primary-text: #F3D28C;
+    --secondary: #9A6A1C;
+    --tertiary: #F3D28C;
+    --action-primary: #A26B16;
+    --overlay-bg: rgba(11, 9, 6, 0.97);
+    --success: #CFE8A6;
+    --danger: #FFB4A8;
+    --warning: #F3D28C;
+    --cart-badge-text: #1A1206;
+    --shadow: 0 6px 0 rgba(0, 0, 0, 0.6), 0 14px 30px rgba(233, 185, 73, 0.16);
+}
+
+[data-theme="light"] {
+    --bg: #F4EAD5;
+    --surface: #FFFCF5;
+    --surface-hover: #F2E5CB;
+    --text: #241708;
+    --text-muted: #5F4B2E;
+    --primary: #D9A02B;
+    --primary-text: #8A5A0E;
+    --secondary: #8A5A0E;
+    --tertiary: #7A4A00;
+    --overlay-bg: rgba(244, 234, 213, 0.97);
+    --cart-badge-text: #FFF6E3;
+}
+
+[data-theme="dark"] body {
+    background-image: radial-gradient(1100px 520px at 50% 0%, rgba(233, 185, 73, 0.10), transparent 65%);
+    background-repeat: no-repeat;
+}
+
+/* ---------- NAV ---------- */
+nav {
+    background: rgba(11, 9, 6, 0.84);
+    border-bottom: 1px solid rgba(233, 185, 73, 0.28);
+}
+
+[data-theme="light"] nav {
+    background: rgba(244, 234, 213, 0.92);
+    border-bottom: 1px solid rgba(138, 90, 14, 0.25);
+}
+
+.nav-logo {
+    color: var(--primary-text);
+    text-shadow: 0 0 18px rgba(233, 185, 73, 0.45);
+}
+
+.nav-logo img {
+    border-color: rgba(233, 185, 73, 0.85);
+    box-shadow: 0 0 0 3px rgba(233, 185, 73, 0.14);
+}
+
+.nav-links a:hover {
+    color: var(--primary);
+}
+
+.ig-link,
+.theme-toggle {
+    background: rgba(233, 185, 73, 0.12);
+}
+
+/* ---------- CINTA DE AÑO NUEVO ---------- */
+.ny-ribbon {
+    margin-top: 74px;
+    padding: 10px 14px;
+    text-align: center;
+    font-family: 'Baloo 2', 'Inter', sans-serif;
+    font-size: clamp(0.74rem, 2.3vw, 0.98rem);
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    color: #F3D28C;
+    background: linear-gradient(90deg, #0B0906 0%, #2B1E09 25%, #3D2A0A 50%, #2B1E09 75%, #0B0906 100%);
+    border-bottom: 1px solid rgba(233, 185, 73, 0.35);
+}
+
+[data-theme="light"] .ny-ribbon {
+    color: #F3D28C;
+}
+
+/* ---------- HERO ---------- */
+.hero {
+    padding: 58px 20px 104px;
+    min-height: 540px;
+}
+
+.hero-bg {
+    background-image: url('../assets/hero-ano-nuevo.jpg');
+    background-position: center 55%;
+    opacity: 0.96;
+    filter: brightness(0.84) contrast(1.05) saturate(1.06);
+}
+
+[data-theme="light"] .hero-bg {
+    opacity: 0.96;
+    filter: brightness(0.84) contrast(1.05) saturate(1.06);
+}
+
+.hero-veil {
+    background:
+        radial-gradient(75% 62% at 50% 40%, rgba(11, 9, 6, 0.80), rgba(11, 9, 6, 0.46) 62%, rgba(11, 9, 6, 0.86) 100%),
+        linear-gradient(180deg, rgba(11, 9, 6, 0.55) 0%, rgba(11, 9, 6, 0.35) 45%, rgba(11, 9, 6, 0.9) 100%);
+}
+
+/* Destellos dorados que titilan sobre el hero */
+.hero::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    pointer-events: none;
+    background-image:
+        radial-gradient(circle at 12% 22%, rgba(255, 226, 156, 0.9) 0 1.5px, transparent 2.5px),
+        radial-gradient(circle at 22% 64%, rgba(255, 226, 156, 0.75) 0 1.2px, transparent 2.2px),
+        radial-gradient(circle at 33% 18%, rgba(255, 236, 190, 0.8) 0 1.6px, transparent 2.6px),
+        radial-gradient(circle at 46% 72%, rgba(255, 226, 156, 0.7) 0 1.2px, transparent 2.2px),
+        radial-gradient(circle at 64% 16%, rgba(255, 236, 190, 0.85) 0 1.6px, transparent 2.6px),
+        radial-gradient(circle at 78% 52%, rgba(255, 226, 156, 0.8) 0 1.4px, transparent 2.4px),
+        radial-gradient(circle at 88% 26%, rgba(255, 236, 190, 0.9) 0 1.7px, transparent 2.8px),
+        radial-gradient(circle at 92% 74%, rgba(255, 226, 156, 0.7) 0 1.2px, transparent 2.2px),
+        radial-gradient(circle at 58% 84%, rgba(255, 236, 190, 0.7) 0 1.4px, transparent 2.4px);
+    animation: ny-twinkle 4.5s ease-in-out infinite alternate;
+}
+
+@keyframes ny-twinkle {
+    0% { opacity: 0.35; }
+    50% { opacity: 0.95; }
+    100% { opacity: 0.55; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .hero::before { animation: none; }
+}
+
+.ny-kicker {
+    display: inline-block;
+    background: rgba(11, 9, 6, 0.72);
+    border: 1px solid rgba(233, 185, 73, 0.7);
+    color: #F3D28C;
+    padding: 8px 22px;
+    border-radius: 50px;
+    font-family: 'Baloo 2', 'Inter', sans-serif;
+    font-weight: 700;
+    font-size: clamp(0.82rem, 2.2vw, 1rem);
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    margin-bottom: 26px;
+    box-shadow: 0 0 28px rgba(233, 185, 73, 0.22);
+}
+
+.hero h1 {
+    font-size: clamp(2.1rem, 6.4vw, 4.4rem);
+    color: #FFF6E3;
+    letter-spacing: 1px;
+    text-shadow: 0 4px 32px rgba(0, 0, 0, 0.9);
+    margin-bottom: 18px;
+}
+
+.hero h1 span {
+    color: #F1C972;
+    background: linear-gradient(180deg, #FCF2D3 0%, #EDC163 45%, #C08A24 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+    filter: drop-shadow(0 2px 10px rgba(0, 0, 0, 0.7));
+}
+
+.hero p {
+    color: #F0E3C8;
+    font-size: clamp(1.05rem, 2.6vw, 1.35rem);
+}
+
+.cta-btn {
+    background: linear-gradient(135deg, #FCEBB6 0%, #E9B949 45%, #B9821F 100%);
+    color: #1A1206;
+    font-weight: 800;
+    box-shadow: 0 10px 34px rgba(233, 185, 73, 0.4);
+}
+
+.cta-btn:hover {
+    box-shadow: 0 15px 44px rgba(233, 185, 73, 0.62);
+}
+
+.cta-btn.cerrado {
+    background: linear-gradient(45deg, #4A4034, #2A241C);
+    color: #D9CCB4;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+}
+
+.hero-status {
+    background: rgba(11, 9, 6, 0.7);
+    border: 1px solid rgba(233, 185, 73, 0.35);
+    color: #EAD9B5;
+}
+
+/* ---------- TÍTULOS DE SECCIÓN ---------- */
+.section-title {
+    position: relative;
+}
+
+.section-title::after {
+    content: '';
+    display: block;
+    width: 130px;
+    height: 2px;
+    margin: 14px auto 0;
+    background: linear-gradient(90deg, transparent, var(--primary), transparent);
+}
+
+/* ---------- CARTA ---------- */
+.carta-chips {
+    background: linear-gradient(135deg, rgba(22, 17, 10, 0.96) 0%, rgba(35, 26, 12, 0.92) 100%);
+    border-bottom: 2px solid var(--primary);
+    box-shadow: 0 10px 25px rgba(0, 0, 0, 0.55);
+}
+
+[data-theme="light"] .carta-chips {
+    background: linear-gradient(135deg, rgba(255, 252, 245, 0.97) 0%, rgba(242, 229, 203, 0.94) 100%);
+    box-shadow: 0 10px 25px rgba(138, 90, 14, 0.12);
+}
+
+.carta-chip {
+    border: 1px solid rgba(233, 185, 73, 0.2);
+}
+
+.carta-chip:hover {
+    border-color: rgba(233, 185, 73, 0.55);
+}
+
+.carta-chip.active {
+    background: linear-gradient(135deg, #FCEBB6, #E9B949 60%, #C8902A);
+    color: #1A1206;
+    border-color: #F7DD9A;
+    box-shadow: 0 6px 16px rgba(233, 185, 73, 0.36);
+}
+
+.carta-section-header {
+    border-bottom: 2px solid rgba(233, 185, 73, 0.3);
+}
+
+.carta-section-icon {
+    background: rgba(233, 185, 73, 0.12);
+    border: 1px solid rgba(233, 185, 73, 0.3);
+}
+
+.carta-section-count {
+    color: var(--primary-text);
+    background: rgba(233, 185, 73, 0.1);
+    border: 1px solid rgba(233, 185, 73, 0.25);
+}
+
+.carta-chip-promo {
+    border-color: rgba(233, 185, 73, 0.6);
+    background: linear-gradient(135deg, rgba(233, 185, 73, 0.16), rgba(154, 106, 28, 0.18));
+}
+
+.carta-section-promo {
+    border: 1px solid rgba(233, 185, 73, 0.5);
+    background:
+        radial-gradient(120% 140% at 0% 0%, rgba(233, 185, 73, 0.16), transparent 62%),
+        linear-gradient(180deg, rgba(154, 106, 28, 0.12), rgba(255, 255, 255, 0.02));
+    box-shadow: 0 12px 36px rgba(233, 185, 73, 0.14);
+}
+
+.carta-section-promo .carta-section-header {
+    border-bottom-color: rgba(233, 185, 73, 0.5);
+}
+
+.carta-promo-badge {
+    background: linear-gradient(135deg, #FCEBB6, #E9B949 55%, #B9821F);
+    color: #1A1206;
+    box-shadow: 0 4px 14px rgba(233, 185, 73, 0.32);
+}
+
+.producto-fila {
+    border-bottom: 1px solid rgba(233, 185, 73, 0.14);
+}
+
+[data-theme="light"] .producto-fila {
+    border-bottom-color: rgba(138, 90, 14, 0.16);
+}
+
+.producto-fila:hover {
+    background: rgba(233, 185, 73, 0.04);
+}
+
+.producto-fila-img {
+    border: 1px solid rgba(233, 185, 73, 0.28);
+}
+
+.producto-fila-precio {
+    color: var(--primary-text);
+}
+
+.producto-fila-add {
+    background: linear-gradient(135deg, #FCEBB6 0%, #E9B949 50%, #C8902A 100%);
+    color: #1A1206;
+    box-shadow: 0 4px 14px rgba(233, 185, 73, 0.32);
+}
+
+.producto-fila-add:hover {
+    box-shadow: 0 6px 20px rgba(233, 185, 73, 0.5);
+}
+
+/* ---------- BOTTOM SHEET / CARRITO ---------- */
+.bs-add-btn {
+    background: linear-gradient(135deg, #FCEBB6 0%, #E9B949 48%, #B9821F 100%);
+    color: #1A1206;
+    box-shadow: 0 8px 24px rgba(233, 185, 73, 0.32);
+}
+
+.bs-add-btn:hover {
+    box-shadow: 0 12px 32px rgba(233, 185, 73, 0.48);
+}
+
+.cart-header h2 {
+    color: var(--primary-text);
+}
+
+.cart-floating-btn.cart-bar {
+    background: linear-gradient(135deg, #FCEBB6 0%, #E9B949 48%, #B9821F 100%);
+    color: #1A1206;
+    border: 1px solid rgba(255, 240, 200, 0.55);
+    box-shadow: 0 5px 0 rgba(60, 40, 5, 0.55), 0 12px 30px rgba(233, 185, 73, 0.35);
+}
+
+.cart-bar .cart-count {
+    background: #1A1206;
+    color: #F7DD9A;
+}
+
+[data-theme="light"] .cart-bar .cart-count {
+    background: #241708;
+    color: #F7DD9A;
+}
+
+.checkout-progress .checkout-step.done .cs-ico,
+.checkout-progress .checkout-step.active .cs-ico {
+    background: var(--primary);
+    color: #1A1206;
+}
+
+/* ---------- CONTACTO / FOOTER ---------- */
+.contact-container {
+    border: 1px solid rgba(233, 185, 73, 0.22);
+    box-shadow: 0 18px 50px rgba(0, 0, 0, 0.35);
+}
+
+[data-theme="light"] .contact-container {
+    box-shadow: 0 18px 40px rgba(138, 90, 14, 0.12);
+}
+
+.seo-block {
+    border: 1px solid rgba(233, 185, 73, 0.12);
+}
+
+footer {
+    border-top: 1px solid rgba(233, 185, 73, 0.25);
+}
+
+.footer-bottom {
+    border-top-color: rgba(233, 185, 73, 0.14);
+}
+
+.footer-social a {
+    background: rgba(233, 185, 73, 0.1);
+}
+
+.footer-social a:hover {
+    background: var(--primary);
+    color: #1A1206;
+}
+
+/* ---------- TOASTS ---------- */
+.toast {
+    border: 1px solid rgba(233, 185, 73, 0.25);
+}
+
+/* ---------- MÓVIL ---------- */
+@media (max-width: 640px) {
+    .ny-ribbon {
+        margin-top: 68px;
+        padding: 8px 12px;
+        letter-spacing: 0.8px;
+    }
+
+    .hero {
+        padding: 46px 16px 92px;
+        min-height: 500px;
+    }
+
+    .hero-bg {
+        background-position: 62% 50%;
+    }
+}
+
+/* ============================================================
+   PALETA — Fiesta carmesí y oro (rojo vivo + oro brillante)
+   ============================================================ */
+/* PALETA 1 — "FIESTA CARMESÍ Y ORO"
+   Rojo vivo + oro brillante + vino profundo. Cálida, festiva y con contraste fuerte. */
+
+:root {
+    --bg: #1A060B;
+    --surface: #2D0C14;
+    --surface-hover: #431220;
+    --text: #FFF6E3;
+    --text-muted: #F2C9B8;
+    --primary: #FFC533;
+    --primary-text: #FFD866;
+    --secondary: #E11D2E;
+    --tertiary: #FFD866;
+    --action-primary: #E11D2E;
+    --overlay-bg: rgba(26, 6, 11, 0.97);
+    --success: #B8F0A0;
+    --danger: #FF8A80;
+    --warning: #FFD866;
+    --cart-badge-text: #1A060B;
+    --shadow: 0 6px 0 rgba(0, 0, 0, 0.6), 0 14px 30px rgba(225, 29, 46, 0.3);
+}
+
+[data-theme="light"] {
+    --bg: #FBE9DF;
+    --surface: #FFFBF6;
+    --surface-hover: #F8D9C7;
+    --text: #3A0A10;
+    --text-muted: #6E3A33;
+    --primary: #E11D2E;
+    --primary-text: #B31322;
+    --secondary: #C4142A;
+    --tertiary: #A30F1E;
+    --overlay-bg: rgba(251, 233, 223, 0.97);
+    --cart-badge-text: #FFF6E3;
+}
+
+body {
+    background-image:
+        radial-gradient(900px 520px at 8% 0%, rgba(225, 29, 46, 0.45), transparent 60%),
+        radial-gradient(900px 520px at 95% 12%, rgba(255, 197, 51, 0.28), transparent 62%);
+    background-repeat: no-repeat;
+}
+
+/* ---------- NAV ---------- */
+nav {
+    background: rgba(35, 7, 13, 0.9);
+    border-bottom: 1px solid rgba(255, 197, 51, 0.5);
+}
+
+.nav-logo {
+    color: #FFD866;
+    text-shadow: 0 0 20px rgba(255, 197, 51, 0.6);
+}
+
+.nav-logo img { border-color: #FFC533; }
+
+.ig-link, .theme-toggle { background: rgba(225, 29, 46, 0.35); }
+
+/* ---------- CINTA ---------- */
+.ny-ribbon {
+    color: #FFF6E3;
+    background: linear-gradient(90deg, #B31322 0%, #E11D2E 30%, #FF7A18 55%, #FFC533 80%, #B31322 100%);
+    border-bottom: 1px solid #FFC533;
+    text-shadow: 0 1px 4px rgba(0, 0, 0, 0.45);
+}
+
+/* ---------- HERO ---------- */
+.hero-bg {
+    filter: brightness(0.9) contrast(1.1) saturate(1.35);
+}
+
+.hero-veil {
+    background:
+        radial-gradient(75% 62% at 50% 40%, rgba(120, 6, 22, 0.72), rgba(150, 10, 26, 0.38) 60%, rgba(26, 6, 11, 0.92) 100%),
+        linear-gradient(180deg, rgba(179, 19, 34, 0.5) 0%, rgba(26, 6, 11, 0.3) 45%, var(--bg) 100%);
+}
+
+.hero::before {
+    opacity: 0.95;
+    background-image:
+        radial-gradient(circle at 12% 22%, rgba(255, 197, 51, 0.95) 0 2px, transparent 3px),
+        radial-gradient(circle at 22% 64%, rgba(255, 255, 255, 0.9) 0 1.5px, transparent 2.5px),
+        radial-gradient(circle at 33% 18%, rgba(255, 122, 24, 0.95) 0 2px, transparent 3px),
+        radial-gradient(circle at 46% 72%, rgba(255, 197, 51, 0.9) 0 1.6px, transparent 2.6px),
+        radial-gradient(circle at 64% 16%, rgba(255, 255, 255, 0.9) 0 2px, transparent 3px),
+        radial-gradient(circle at 78% 52%, rgba(255, 122, 24, 0.95) 0 2px, transparent 3px),
+        radial-gradient(circle at 88% 26%, rgba(255, 197, 51, 0.95) 0 2.2px, transparent 3.2px),
+        radial-gradient(circle at 92% 74%, rgba(255, 255, 255, 0.85) 0 1.5px, transparent 2.5px),
+        radial-gradient(circle at 58% 84%, rgba(255, 197, 51, 0.9) 0 1.8px, transparent 2.8px);
+}
+
+.ny-kicker {
+    background: rgba(26, 6, 11, 0.7);
+    border: 1.5px solid #FFC533;
+    color: #FFD866;
+    box-shadow: 0 0 32px rgba(255, 197, 51, 0.45);
+}
+
+.hero h1 { color: #FFF6E3; }
+
+.hero h1 span {
+    background: linear-gradient(180deg, #FFE58A 0%, #FFC533 35%, #FF7A18 70%, #E11D2E 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+    color: #FFC533;
+    filter: drop-shadow(0 3px 12px rgba(225, 29, 46, 0.55));
+}
+
+.hero p { color: #FFE3C8; }
+
+.cta-btn {
+    background: linear-gradient(135deg, #FFD866 0%, #FF9B1F 45%, #E11D2E 100%);
+    color: #2A070C;
+    box-shadow: 0 12px 38px rgba(255, 155, 31, 0.55);
+}
+
+.cta-btn:hover { box-shadow: 0 16px 48px rgba(255, 155, 31, 0.8); }
+
+.hero-status {
+    background: rgba(26, 6, 11, 0.75);
+    border: 1px solid rgba(255, 197, 51, 0.6);
+    color: #FFE3C8;
+}
+
+/* ---------- SECCIONES ---------- */
+.section-title span { color: #FFD866; }
+
+.carta-chips {
+    background: linear-gradient(135deg, rgba(45, 12, 20, 0.97) 0%, rgba(66, 14, 24, 0.95) 100%);
+    border-bottom: 2px solid #FFC533;
+    box-shadow: 0 10px 28px rgba(225, 29, 46, 0.35);
+}
+
+.carta-chip {
+    border: 1px solid rgba(255, 197, 51, 0.35);
+    color: #FFE3C8;
+}
+
+.carta-chip:hover {
+    background: rgba(225, 29, 46, 0.28);
+    border-color: #FFC533;
+    color: #FFF6E3;
+}
+
+.carta-chip.active {
+    background: linear-gradient(135deg, #FFE58A, #FFB21F 55%, #FF6A18);
+    color: #2A070C;
+    border-color: #FFF0B8;
+    box-shadow: 0 6px 20px rgba(255, 155, 31, 0.55);
+}
+
+.carta-section-header { border-bottom: 2px solid rgba(255, 197, 51, 0.45); }
+
+.carta-section-icon {
+    background: rgba(225, 29, 46, 0.3);
+    border: 1px solid rgba(255, 197, 51, 0.55);
+}
+
+.carta-section-count {
+    color: #FFD866;
+    background: rgba(225, 29, 46, 0.3);
+    border: 1px solid rgba(255, 197, 51, 0.5);
+}
+
+.carta-chip-promo {
+    border-color: rgba(255, 197, 51, 0.8);
+    background: linear-gradient(135deg, rgba(225, 29, 46, 0.4), rgba(255, 122, 24, 0.28));
+    color: #FFF6E3;
+}
+
+.carta-section-promo {
+    border: 1.5px solid rgba(255, 197, 51, 0.65);
+    background:
+        radial-gradient(120% 140% at 0% 0%, rgba(255, 122, 24, 0.3), transparent 62%),
+        linear-gradient(180deg, rgba(225, 29, 46, 0.22), rgba(255, 197, 51, 0.06));
+    box-shadow: 0 12px 36px rgba(225, 29, 46, 0.3);
+}
+
+.carta-section-promo .carta-section-header { border-bottom-color: rgba(255, 197, 51, 0.7); }
+
+.carta-promo-badge {
+    background: linear-gradient(135deg, #FFD866, #FF8A1F 55%, #E11D2E);
+    color: #2A070C;
+}
+
+.producto-fila { border-bottom: 1px solid rgba(255, 197, 51, 0.2); }
+
+.producto-fila:hover { background: rgba(225, 29, 46, 0.14); }
+
+.producto-fila-img { border: 1px solid rgba(255, 197, 51, 0.45); }
+
+.producto-fila-precio { color: #FFD866; }
+
+.producto-fila-add {
+    background: linear-gradient(135deg, #FFE58A 0%, #FFB21F 50%, #FF7A18 100%);
+    color: #2A070C;
+    box-shadow: 0 4px 16px rgba(255, 155, 31, 0.5);
+}
+
+/* ---------- CARRITO ---------- */
+.bs-add-btn {
+    background: linear-gradient(135deg, #FFE58A 0%, #FFB21F 48%, #E11D2E 100%);
+    color: #2A070C;
+    box-shadow: 0 8px 26px rgba(255, 155, 31, 0.45);
+}
+
+.cart-header h2 { color: #FFD866; }
+
+.cart-floating-btn.cart-bar {
+    background: linear-gradient(135deg, #FFE58A 0%, #FFB21F 45%, #E11D2E 100%);
+    color: #2A070C;
+    border: 1px solid #FFF0B8;
+    box-shadow: 0 5px 0 rgba(90, 10, 20, 0.6), 0 12px 34px rgba(225, 29, 46, 0.45);
+}
+
+.cart-bar .cart-count { background: #2A070C; color: #FFD866; }
+
+.checkout-progress .checkout-step.done .cs-ico,
+.checkout-progress .checkout-step.active .cs-ico {
+    background: #E11D2E;
+    color: #FFF6E3;
+}
+
+/* ---------- CONTACTO / FOOTER ---------- */
+.contact-container {
+    border: 1px solid rgba(255, 197, 51, 0.4);
+    box-shadow: 0 18px 50px rgba(225, 29, 46, 0.25);
+}
+
+.seo-block { border: 1px solid rgba(255, 197, 51, 0.2); }
+
+footer {
+    border-top: 1px solid rgba(255, 197, 51, 0.45);
+    background: linear-gradient(180deg, #240810 0%, #1A060B 100%);
+}
+
+.footer-bottom { border-top-color: rgba(255, 197, 51, 0.25); }
+
+.footer-social a { background: rgba(225, 29, 46, 0.3); }
+
+.footer-social a:hover { background: #FFC533; color: #2A070C; }
+
+.toast { border: 1px solid rgba(255, 197, 51, 0.45); }
+
+/* Fondo de página en oscuro con la paleta nueva (misma especificidad que el bloque oscuro base) */
+[data-theme="dark"] body {
+    background-image:
+        radial-gradient(900px 520px at 8% 0%, rgba(225, 29, 46, 0.45), transparent 60%),
+        radial-gradient(900px 520px at 95% 12%, rgba(255, 197, 51, 0.28), transparent 62%);
+    background-repeat: no-repeat;
+}

@@ -430,6 +430,11 @@
             if (data.config && data.config.horarios) CONFIG.HORARIO = data.config.horarios;
             if (data.config && Array.isArray(data.config.galeria)) CONFIG.GALLERY = data.config.galeria;
             if (data.config && data.config.whatsapp) CONFIG.WHATSAPP = data.config.whatsapp;
+            // Diseño de fecha especial activo en el panel ('' = diseño normal)
+            if (data.config && Object.prototype.hasOwnProperty.call(data.config, 'tema_activo')
+                && typeof window.aplicarTema === 'function') {
+                window.aplicarTema(data.config.tema_activo || '');
+            }
             renderizarCarta();
             renderPromos();
             renderGallery();

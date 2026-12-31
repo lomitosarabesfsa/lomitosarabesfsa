@@ -47,6 +47,21 @@ Una categoría puede venir marcada como `promocional` y/o `temporal` desde el pa
 - Se comparan con la hora actual para mostrar "Abierto" / "Cerrado"
 - Actualización en tiempo real cada minuto
 
+### Diseños de fechas especiales
+La landing puede mostrar un diseño festivo (Año Nuevo, Reyes Magos, Día del Niño…) que se activa
+desde el panel admin (`config.tema_activo`).
+
+- `temas.js` (se carga antes que `app.js`) tiene el catálogo `TEMAS` y la función
+  `window.aplicarTema(id)`.
+- Al recibir la API, `app.js` llama `aplicarTema(data.config.tema_activo || '')`.
+- `aplicarTema(id)` carga `temas/<id>.css`, inserta la cinta (`.ny-ribbon`) y la chapa del hero
+  (`.ny-kicker`), cambia el subtítulo del `<h1>` y agrega "Edición …" al pie. Con `''` restaura
+  la landing normal.
+- `temas.js` recuerda el último tema en `localStorage` (`lomitos-tema`) para evitar el parpadeo
+  de colores al recargar; la API siempre manda.
+
+Detalle y cómo crear un diseño nuevo: [[Diseños de fechas especiales]].
+
 ## Personalización de colores
 
 La paleta se deriva del logo (`assets/logo.webp`): celeste de marca, pan, tinta marrón, cheddar y tomate. Se define como CSS custom properties al inicio de `styles.css`:

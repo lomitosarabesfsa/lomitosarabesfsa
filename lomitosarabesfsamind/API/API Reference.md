@@ -44,7 +44,8 @@ Devuelve el menú completo para la landing page.
   "config": {
     "horarios": { "0": { "abre": "20:00", "cierra": "00:00" } },
     "whatsapp": "5493704218188",
-    "galeria": []
+    "galeria": [],
+    "tema_activo": "ano-nuevo"
   }
 }
 ```
@@ -60,6 +61,8 @@ Devuelve el menú completo para la landing page.
 - Las categorías sin productos visibles no se dibujan en la web (sí vienen en el JSON).
 - El endpoint no se cachea (`/api/` siempre va a red), así que un cambio del panel se ve al
   recargar.
+- `config.tema_activo` es el diseño de fecha especial activo (`''` o vacío = diseño normal). La
+  landing lo aplica al cargar el menú. Ver [[Diseños de fechas especiales]].
 
 ---
 
@@ -224,6 +227,43 @@ Reemplaza todas las promos.
   ]
 }
 ```
+
+---
+
+### Diseños de fechas especiales
+
+#### `GET /api/admin/tema`
+Lista los diseños disponibles y cuál está activo.
+
+**Response**:
+```json
+{
+  "temas": [
+    {
+      "id": "ano-nuevo",
+      "nombre": "Año Nuevo",
+      "idealPara": "Fiestas de Año Nuevo",
+      "descripcion": "Fiesta carmesí y oro: rojo vivo, oro brillante y cinta festiva.",
+      "miniatura": "/assets/temas/ano-nuevo.jpg"
+    }
+  ],
+  "activo": "ano-nuevo"
+}
+```
+
+#### `PUT /api/admin/tema`
+Activa un diseño o vuelve al diseño normal.
+
+**Request**:
+```json
+{ "tema": "ano-nuevo" }
+```
+`"tema": ""` desactiva el diseño especial.
+
+**Response**: `{ "ok": true, "activo": "ano-nuevo" }`
+
+**Errores**: `400` `Diseño desconocido` si el id no está en el catálogo
+(`TEMAS_DISPONIBLES` en el Worker). Se guarda en `config`, clave `tema_activo`.
 
 ---
 

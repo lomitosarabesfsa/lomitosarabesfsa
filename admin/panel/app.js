@@ -1,6 +1,6 @@
 const API_BASE = location.hostname === 'localhost' ? 'http://localhost:8787' : 'https://lomitos-api.gapersingula97.workers.dev';
 let token = localStorage.getItem('lomitos_admin_token') || '';
-let productos = [], categorias = [], promos = [], horarios = {}, galeria = [], modifierGroups = [];
+let productos = [], categorias = [], promos = [], horarios = {}, galeria = [], modifierGroups = [], temas = [], temaActivo = '';
 let editandoId = null, editandoGroupId = null, editandoOptionId = null, urlSubida = '';
 
 // ============================================================
@@ -98,6 +98,7 @@ async function cargarTodo() {
     { key: 'promos',       path: '/api/admin/promos',           var: v => promos = v },
     { key: 'config',       path: '/api/admin/config',           var: v => { horarios = v.horarios || {}; galeria = v.galeria || []; $('config-whatsapp').value = v.whatsapp || ''; } },
     { key: 'modifiers',    path: '/api/admin/modifier-groups',  var: v => modifierGroups = v },
+    { key: 'temas',        path: '/api/admin/tema',             var: v => { temas = v.temas || []; temaActivo = v.activo || ''; } },
   ];
   for (const ep of endpoints) {
     try {
@@ -109,7 +110,7 @@ async function cargarTodo() {
       showSectionError(ep.key, e.message);
     }
   }
-  renderProductos(); renderCategorias(); renderPromos(); renderHorarios(); renderGaleria(); renderModifierGroups();
+  renderProductos(); renderCategorias(); renderPromos(); renderHorarios(); renderGaleria(); renderModifierGroups(); renderTemas();
 }
 
 // ============================================================
@@ -772,6 +773,56 @@ async function guardarGaleria() {
 }
 
 // ============================================================
+//  DISEÑOS DE FECHAS ESPECIALES
+//  Un solo diseño activo a la vez; la web pública lo aplica al cargar.
+// ============================================================
+function renderTemas() {
+  const cont = $('lista-temas');
+  if (!cont) return;
+  const normalActivo = !temaActivo;
+  let html = `
+    <div class="tema-card ${normalActivo ? 'tema-activo' : ''}">
+      <div class="info">
+        <h3>Diseño normal ${normalActivo ? '<span class="badge ok">ACTIVO</span>' : ''}</h3>
+        <div class="meta">La web usa la paleta y el hero de siempre.</div>
+      </div>
+      <div class="actions">
+        ${normalActivo ? '' : '<button class="btn-mini" data-action="activar-tema" data-tema="">Quitar diseño</button>'}
+      </div>
+    </div>`;
+  temas.forEach(t => {
+    const on = temaActivo === t.id;
+    html += `
+      <div class="tema-card ${on ? 'tema-activo' : ''}">
+        ${t.miniatura ? `<img class="tema-thumb" src="${escapeHtml(t.miniatura)}" alt="${escapeHtml(t.nombre)}" onerror="this.style.display='none'">` : ''}
+        <div class="info">
+          <h3>${escapeHtml(t.nombre)} ${on ? '<span class="badge ok">ACTIVO</span>' : ''}</h3>
+          <div class="meta">${escapeHtml(t.idealPara || '')}${t.descripcion ? ' · ' + escapeHtml(t.descripcion) : ''}</div>
+        </div>
+        <div class="actions">
+          ${on
+            ? '<button class="btn-mini" data-action="activar-tema" data-tema="">Desactivar</button>'
+            : `<button class="btn-primary tema-btn" data-action="activar-tema" data-tema="${escapeHtml(t.id)}">Activar</button>`}
+        </div>
+      </div>`;
+  });
+  cont.innerHTML = html;
+}
+
+async function activarTema(id) {
+  const t = temas.find(x => x.id === id);
+  const pregunta = id
+    ? `¿Activar el diseño "${t ? t.nombre : id}" en la web pública?`
+    : '¿Quitar el diseño especial y volver al diseño normal?';
+  if (!confirm(pregunta)) return;
+  try {
+    await api('/api/admin/tema', 'PUT', { tema: id });
+    toast(id ? 'Diseño activado ✓' : 'Diseño normal restaurado ✓');
+    await cargarTodo();
+  } catch (e) { toast(e.message, true); }
+}
+
+// ============================================================
 //  CONFIG
 // ============================================================
 async function guardarConfig() {
@@ -831,6 +882,9 @@ document.addEventListener('click', (e) => {
       break;
     case 'guardar-config':
       guardarConfig();
+      break;
+    case 'activar-tema':
+      activarTema(target.dataset.tema || '');
       break;
     case 'cerrar-modal':
       cerrarModal();

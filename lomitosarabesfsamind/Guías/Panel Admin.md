@@ -63,6 +63,15 @@ En el modal de la categoría, sección **Campaña**:
 - **Crear**: Agregar texto y descripción
 - **Editar**: Modificar texto existente
 
+### 🎉 Diseños
+- **Activar un diseño de fecha especial**: elegir Año Nuevo (o el que esté en el catálogo) y la web pública se muestra con ese diseño
+- **Un solo diseño a la vez**: al activar uno, el anterior queda reemplazado
+- **Volver al normal**: botón **Desactivar** / **Quitar diseño**
+- **Miniatura**: cada diseño muestra una captura de cómo se ve la web
+- El cambio se ve al recargar la web (no hace falta tocar código ni la base a mano)
+
+> Detalle de cada diseño y cómo crear uno nuevo: [[Diseños de fechas especiales]].
+
 ### ⚙️ Configuración
 - **Horarios**: Configurar horario de apertura y cierre por día
 - **WhatsApp**: Número de teléfono para pedidos

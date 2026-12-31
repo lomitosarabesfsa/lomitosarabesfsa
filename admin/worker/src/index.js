@@ -635,6 +635,50 @@ async function guardarPromos(envLocal, body) {
 }
 
 // ============================================================
+//  Diseños de fechas especiales
+// ============================================================
+// Catálogo de diseños disponibles en la web pública. Cada diseño vive en el
+// frontend (temas/<id>.css + entrada en temas.js); el admin solo elige cuál
+// está activo (config.clave = 'tema_activo'). Para sumar una fecha nueva
+// (Reyes, Día del Niño...): crear el CSS, la entrada en temas.js y agregarlo
+// a esta lista. La landing ignora cualquier id que no conozca.
+const TEMAS_DISPONIBLES = [
+  {
+    id: 'ano-nuevo',
+    nombre: 'Año Nuevo',
+    idealPara: 'Fiestas de Año Nuevo',
+    descripcion: 'Fiesta carmesí y oro: rojo vivo, oro brillante y cinta festiva.',
+    miniatura: '/assets/temas/ano-nuevo.jpg',
+  },
+];
+
+async function getTemaActivo(envLocal) {
+  try {
+    const row = await envLocal.DB.prepare("SELECT valor FROM config WHERE clave = 'tema_activo'").first();
+    if (!row || !row.valor) return '';
+    const valor = String(row.valor);
+    return TEMAS_DISPONIBLES.some(t => t.id === valor) ? valor : '';
+  } catch {
+    return '';
+  }
+}
+
+async function obtenerTemas(envLocal) {
+  return json({ temas: TEMAS_DISPONIBLES, activo: await getTemaActivo(envLocal) });
+}
+
+async function guardarTema(envLocal, body) {
+  // '' = volver al diseño normal. Cualquier otro valor tiene que existir.
+  const tema = typeof body?.tema === 'string' ? body.tema : null;
+  if (tema === null || (tema !== '' && !TEMAS_DISPONIBLES.some(t => t.id === tema))) {
+    return jsonError('Diseño desconocido', 400);
+  }
+  await envLocal.DB.prepare("INSERT INTO config (clave, valor) VALUES ('tema_activo', ?) ON CONFLICT(clave) DO UPDATE SET valor = excluded.valor")
+    .bind(tema).run();
+  return json({ ok: true, activo: tema });
+}
+
+// ============================================================
 //  Config
 // ============================================================
 async function guardarConfig(envLocal, body) {
@@ -762,6 +806,12 @@ export default {
         if (request.method === 'PUT') {
           return applyCors(await guardarPromos(envLocal, await request.json()), request);
         }
+      }
+
+      // Diseños de fechas especiales (activar / desactivar un tema de la web)
+      if (path === '/api/admin/tema') {
+        if (request.method === 'GET') return applyCors(await obtenerTemas(envLocal), request);
+        if (request.method === 'PUT') return applyCors(await guardarTema(envLocal, await request.json().catch(() => ({}))), request);
       }
 
       // Config

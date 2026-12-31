@@ -4,6 +4,10 @@
 lomitosarabesfsa/
 │
 ├── index.html                    # Landing page pública (HTML/CSS/JS vanilla)
+├── app.js                        # Lógica de la landing (carta, carrito, horarios, WhatsApp)
+├── temas.js                      # Catálogo de diseños de fechas especiales (Año Nuevo, etc.)
+├── temas/
+│   └── ano-nuevo.css             # Diseño "Año Nuevo" (Fiesta carmesí y oro)
 ├── sw.js                         # Service Worker (PWA + cache offline)
 ├── manifest.json                 # PWA manifest
 ├── robots.txt                    # SEO: instrucciones para crawlers
@@ -20,7 +24,10 @@ lomitosarabesfsa/
 │   ├── apple-touch-icon.png      # Icono iOS
 │   ├── og-image-brand.jpg        # Tarjeta social 1200x630
 │   ├── ilustrativo.jpeg          # Imagen ilustrativa
-│   └── logoheader.jpeg           # Logo para el header
+│   ├── logoheader.jpeg           # Logo para el header
+│   ├── hero-ano-nuevo.jpg        # Fondo del hero del diseño Año Nuevo
+│   └── temas/
+│       └── ano-nuevo.jpg         # Miniatura del diseño para el panel admin
 │
 ├── admin/                        # Backend Cloudflare Workers
 │   ├── package.json              # Dependencias (solo wrangler)
@@ -78,6 +85,7 @@ Panel de administración. Funcionalidades:
 - Gestión de categorías
 - Promociones
 - Configuración de horarios y WhatsApp
+- Diseños de fechas especiales (pestaña 🎉 Diseños)
 - Subida de fotos de productos
 
 ## Archivos excluidos del repo
